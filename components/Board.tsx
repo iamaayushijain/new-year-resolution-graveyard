@@ -344,12 +344,6 @@ export function Board({ focusId, isNew }: { focusId?: string; isNew?: boolean })
               ? "Private. Only you can see this board."
               : "Drag to look around. Tap a note to vote."}
         </p>
-        {!focused && (
-          <nav className="board-tabs" aria-label="Boards">
-            <Link href="/" aria-current={friends ? undefined : "page"}>Public</Link>
-            <Link href="/friends" aria-current={friends ? "page" : undefined}>Friends</Link>
-          </nav>
-        )}
       </div>
 
       <div className="board-overlay board-tools">

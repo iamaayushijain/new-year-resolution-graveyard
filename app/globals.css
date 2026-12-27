@@ -447,13 +447,6 @@ button.grave:hover { background: #463d34; }
 .note-cause span { color: var(--grave-soft); }
 .note-grave::before { background: var(--grave-text); }
 
-.board-tabs { display: flex; gap: 6px; margin-top: 10px; }
-.board-tabs a {
-  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
-  text-decoration: none; font-size: .92rem;
-}
-.board-tabs a:hover { border-color: var(--ink-soft); }
-.board-tabs a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 
 .toast {
   position: fixed; z-index: 60; left: 50%; bottom: 24px; transform: translateX(-50%);
