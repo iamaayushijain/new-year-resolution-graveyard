@@ -364,7 +364,9 @@ button { cursor: pointer; }
 .dot { width: 16px; height: 16px; border-radius: 50%; }
 .dot-done { background: var(--believe); }
 .dot-missed { border: 2px solid rgba(35,32,28,.35); }
-.dot-pending { border: 2px dashed var(--ink); }
+.dot-upcoming { border: 2px dotted rgba(35,32,28,.3); }
+.dialog-grave .dot-upcoming, .note-grave .dot-upcoming { border-color: rgba(255,255,255,.25); }
+.dot-open { border: 2px dashed var(--ink); }
 .dot-died { background: var(--ink); position: relative; }
 .dot-died::after { content: ""; position: absolute; inset: 7px 3px; background: #fff; transform: rotate(45deg); }
 .skel-line { height: 16px; width: 60%; border-radius: 8px; background: rgba(35,32,28,.12); }
@@ -485,3 +487,11 @@ button.grave:hover { background: #463d34; }
   .account-name { display: none; } /* the initial still shows */
   .account-dot { margin: 0 -5px; }
 }
+
+/* Check in from Your goals */
+.check-in { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(35,32,28,.2); }
+.check-in-line { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; font-size: .95rem; }
+.check-in-line svg { flex: none; }
+.check-in .field input { min-height: 44px; font-size: 1rem; background: #fff; }
+.check-in .field .hint { color: var(--ink-soft); }
+.check-in .field .btn { align-self: flex-start; margin-top: 4px; }

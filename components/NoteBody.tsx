@@ -4,7 +4,7 @@ import { CalendarClock, Flame } from "lucide-react";
 import { dueParts } from "@/lib/format";
 import type { Commitment, VoteType } from "@/lib/types";
 import { useWall } from "./WallProvider";
-import { lastSeenBadge, streakLine } from "@/lib/weeks";
+import { lastSeenBadge, streakLine } from "@/lib/checkins";
 import { SaveIcon } from "./SaveButton";
 import { Score, VoteBar, VoteButtons } from "./Vote";
 

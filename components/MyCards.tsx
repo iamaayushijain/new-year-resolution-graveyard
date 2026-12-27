@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { colourFor } from "@/lib/format";
+import { CheckInHere } from "./CheckInHere";
 import { NoteBody } from "./NoteBody";
 import { ShareButtons } from "./ShareButtons";
 import { useWall } from "./WallProvider";
@@ -22,10 +23,7 @@ export function MyCards() {
         <article key={c.id} className={`card ${c.status === "dead" ? "card-grave" : colourFor(c.id)}`}>
           <NoteBody c={c} mine={myVotes[c.id]} onVote={(v) => vote(c.id, v)} onOpen={() => setOpenId(c.id)} />
           {c.status === "alive" && c.moderation !== "hidden" && (
-            <div className="dialog-links" style={{ marginTop: 12 }}>
-              <Link href={`/checkin/${c.id}?action=alive`} className="btn btn-small">Check in</Link>
-              <Link href={`/checkin/${c.id}?action=dead`} className="btn btn-plain btn-small">Bury it</Link>
-            </div>
+            <CheckInHere c={c} />
           )}
           {c.moderation !== "hidden" && (
             <div className="dialog-links" style={{ marginTop: 12 }}>

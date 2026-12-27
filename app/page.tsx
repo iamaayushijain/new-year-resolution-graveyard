@@ -20,8 +20,8 @@ export default async function Home() {
               whether you think they&apos;ll actually do it.
             </p>
             <p>
-              Put yours up, no account needed. Sign in if you&apos;d like us to ask you once a week whether
-              it&apos;s still alive. If it isn&apos;t, you bury it yourself.
+              Put yours up, no account needed. You get 7 check-ins between now and your
+              deadline to say it&apos;s still alive. Sign in if you&apos;d like a reminder for each. If it isn&apos;t, you bury it yourself.
             </p>
           </div>
           <Handmade />

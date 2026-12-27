@@ -107,15 +107,16 @@ export async function submitCommitment(_prev: SubmitState | null, form: FormData
 // Check-ins (owner only: see mayActOn) ------------------------------
 
 export type CheckinResult =
-  | { ok: true; commitment: Commitment; week: number; checkins: Checkin[] }
+  | { ok: true; commitment: Commitment; number: number; checkins: Checkin[] }
   | { ok: false; error: string };
 
 export async function checkInAlive(id: string, token: string | null): Promise<CheckinResult> {
   if (!(await mayActOn(id, token))) return { ok: false, error: "forbidden" };
   try {
-    const { commitment, week } = await recordAlive(id);
+    const res = await recordAlive(id);
+    if (res === "not open") return { ok: false, error: "not open" };
     refresh(id);
-    return { ok: true, commitment, week, checkins: await listCheckins(id) };
+    return { ok: true, ...res, checkins: await listCheckins(id) };
   } catch (e) {
     const c = await getCommitment(id);
     if (c && c.status !== "alive") return { ok: false, error: c.status };
@@ -124,9 +125,9 @@ export async function checkInAlive(id: string, token: string | null): Promise<Ch
   }
 }
 
-export async function saveNote(id: string, token: string | null, week: number, note: string) {
+export async function saveNote(id: string, token: string | null, number: number, note: string) {
   if (!(await mayActOn(id, token))) return { ok: false as const };
-  await setNote(id, week, clean(note, 140) || null);
+  await setNote(id, number, clean(note, 140) || null);
   refresh(id);
   return { ok: true as const, checkins: await listCheckins(id) };
 }

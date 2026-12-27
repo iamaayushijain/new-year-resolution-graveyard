@@ -1,7 +1,7 @@
 "use client";
 
 import type { GraveSort } from "@/lib/types";
-import { weeksSurvived } from "@/lib/weeks";
+import { weeksSurvived } from "@/lib/checkins";
 import { useWall } from "./WallProvider";
 
 const SORTS: [GraveSort, string][] = [

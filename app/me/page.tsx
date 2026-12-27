@@ -25,12 +25,12 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
         </div>
       </div>
       {user ? (
-        <p className="section-lede">Signed in as {user.email}. Each goal gets its own weekly check-in, all in one email.</p>
+        <p className="section-lede">Signed in as {user.email}. Each goal gets 7 check-ins, spread evenly up to its deadline.</p>
       ) : (
         <div className="gate" style={{ maxWidth: 520, marginBottom: 28 }}>
           <p>
             {mine.length > 0
-              ? "These goals are only linked to this browser. Sign in to keep them on your account and get a weekly reminder to check in."
+              ? "These goals are only linked to this browser. Sign in to keep them on your account and get an email when it's time to check in."
               : "Signed up before? Sign in to see your goals. You don't need an account to add one."}
           </p>
           <GoogleButton next="/me" failed={signin === "failed"} />

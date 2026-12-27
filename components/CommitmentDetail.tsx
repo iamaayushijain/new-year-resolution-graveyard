@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { getTimeline } from "@/app/actions";
 import { dueParts, longDate } from "@/lib/format";
 import { believePct, type Checkin, type Commitment, type VoteType } from "@/lib/types";
-import { streakLine, weeksSurvived } from "@/lib/weeks";
+import { streakLine, weeksSurvived } from "@/lib/checkins";
 import { ReportButton } from "./ReportButton";
 import { SaveButton } from "./SaveButton";
 import { ShareButtons } from "./ShareButtons";

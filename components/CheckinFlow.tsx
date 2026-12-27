@@ -6,7 +6,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { buryAction, checkInAlive, saveNote, type BuryState, type CheckinResult } from "@/app/actions";
 import { colourFor } from "@/lib/format";
 import type { Checkin, Commitment } from "@/lib/types";
-import { streakLine, weeksSurvived } from "@/lib/weeks";
+import { CHECKINS, nextCheckin, streakLine, timeUntil, weeksSurvived } from "@/lib/checkins";
 import { Timeline } from "./Timeline";
 
 export function CheckinFlow(props: { c: Commitment; checkins: Checkin[]; action: "alive" | "dead"; token: string | null }) {
@@ -35,6 +35,16 @@ function StillGoing({ c, token }: { c: Commitment; token: string | null }) {
       </div>
     );
   }
+  if (!res.ok && res.error === "not open") {
+    const next = nextCheckin(c);
+    return (
+      <div className="bridge">
+        <h1 className="hand page-h1" style={{ fontSize: "1.6rem" }}>Nothing to check in on yet</h1>
+        <p>{next.kind === "waiting" ? `Your next check-in opens in ${timeUntil(next.opens)}.` : "All your check-ins are finished."}</p>
+        <Link href="/me" className="btn btn-small">Your goals</Link>
+      </div>
+    );
+  }
   if (!res.ok) {
     return (
       <div className="bridge" role="alert">
@@ -46,7 +56,7 @@ function StillGoing({ c, token }: { c: Commitment; token: string | null }) {
   const done = async () => {
     if (note.trim()) {
       setSaving(true);
-      await saveNote(c.id, token, res.week, note);
+      await saveNote(c.id, token, res.number, note);
       setSaving(false);
     }
     setSaved(true);
@@ -56,8 +66,8 @@ function StillGoing({ c, token }: { c: Commitment; token: string | null }) {
   return (
     <>
       <div className="bridge">
-        <h1 className="hand page-h1" style={{ fontSize: "1.8rem" }}>Nice. Week {res.week} in the books.</h1>
-        <p style={{ margin: 0 }}>{streakLine(card)}{card.current_streak > 1 ? ` · ${card.current_streak} weeks in a row` : ""}</p>
+        <h1 className="hand page-h1" style={{ fontSize: "1.8rem" }}>Nice. Check-in {res.number} of {CHECKINS} done.</h1>
+        <p style={{ margin: 0 }}>{streakLine(card)}{card.current_streak > 1 ? ` · ${card.current_streak} in a row` : ""}</p>
       </div>
       <motion.article
         className={`note-big ${colourFor(card.id)}`}
@@ -75,8 +85,8 @@ function StillGoing({ c, token }: { c: Commitment; token: string | null }) {
         ) : (
           <div className="form-stack" style={{ marginTop: 16, gap: 10 }}>
             <div className="field">
-              <label htmlFor="note">How did this week go? <span className="hint">(optional, shows on your card)</span></label>
-              <input id="note" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ran 4 times this week" />
+              <label htmlFor="note">How&apos;s it going? <span className="hint">(optional, shows on your card)</span></label>
+              <input id="note" maxLength={140} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Up to 10k without stopping" />
             </div>
             <button type="button" className="btn" onClick={done} disabled={saving}>
               {saving ? "Saving…" : "Done"}

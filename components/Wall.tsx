@@ -66,7 +66,7 @@ export function Wall({
       <section className="section" id="vote" aria-labelledby="vote-h">
         <h2 id="vote-h" className="hand">Vote on any goal</h2>
         <p className="section-lede">
-          Believe they&apos;ll do it, or doubt it. Owners can check in every week, so you can see who&apos;s
+          Believe they&apos;ll do it, or doubt it. Everyone gets 7 check-ins before their deadline, so you can see who&apos;s
           still going. Sort or pick a category, and the board above rearranges to match.
         </p>
         <Filters />

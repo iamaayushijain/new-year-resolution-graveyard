@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 import type { Category, Checkin, Commitment, Me, User, VoteType } from "./types";
-import { missedWeeks, statusForMisses, streakFrom, weekForCheckin, weekNumber } from "./weeks";
+import { CHECKINS, missedInARow, nextCheckin, numberAt, statusForMisses, streakFrom } from "./checkins";
 
 // ---------------------------------------------------------------------------
 // Everything shown in the app comes from Supabase. There is no other source.
@@ -17,8 +17,8 @@ const PUBLIC_COLS =
   "status,death_date,cause_of_death,died_at,survived_at,current_streak,total_checkins," +
   "consecutive_misses,last_checkin_at,checkin_status,moderation";
 
-type Row = Commitment & { user_id: string | null }; // null: posted without signing in
-const strip = ({ user_id: _u, ...c }: Row): Commitment => c;
+type Row = Commitment & { user_id: string | null; reminded_checkin?: number }; // null: posted without signing in
+const strip = ({ user_id: _u, reminded_checkin: _r, ...c }: Row): Commitment => c;
 
 let anonClient: SupabaseClient | null = null;
 function db() {
@@ -153,7 +153,7 @@ export async function visitorCardIds(visitorId: string): Promise<string[]> {
   return data.map((r) => r.commitment_id as string);
 }
 
-// On sign-in: move this browser's goals to the account, so weekly check-ins start.
+// On sign-in: move this browser's goals to the account, so reminders start.
 export async function moveCardsToUser(visitorId: string, userId: string) {
   const ids = await visitorCardIds(visitorId);
   if (ids.length === 0) return;
@@ -236,35 +236,36 @@ export async function myVotes(fingerprint: string): Promise<Record<string, VoteT
 // Check-ins ------------------------------------------------------------------------
 // Callers must have checked that the request is from the owner.
 
-export async function recordAlive(id: string, now = new Date()): Promise<{ commitment: Commitment; week: number }> {
+export async function recordAlive(id: string, now = new Date()): Promise<{ commitment: Commitment; number: number } | "not open"> {
   const row = await getRow(id);
   if (!row) throw new Error("Not found");
   if (row.status !== "alive") throw new Error("This card isn't alive any more");
   const existing = await listCheckins(id);
   const done = new Set(existing.filter((k) => k.status === "alive").map((k) => k.week_number));
-  const week = weekForCheckin(row.created_at, done, now);
+  const number = numberAt(row, now);
+  if (number < 1 || number > CHECKINS) return "not open";
 
-  if (!done.has(week)) {
-    const k: Checkin = { week_number: week, status: "alive", note: null, created_at: now.toISOString() };
+  if (!done.has(number)) {
+    const k: Checkin = { week_number: number, status: "alive", note: null, created_at: now.toISOString() };
     const { error } = await admin()
       .from("checkins")
       .upsert({ commitment_id: id, user_id: row.user_id, ...k }, { onConflict: "commitment_id,week_number", ignoreDuplicates: true });
     if (error) throw error;
-    done.add(week);
+    done.add(number);
   }
 
   const patch = {
     total_checkins: done.size,
-    current_streak: streakFrom(done, week),
+    current_streak: streakFrom(done, number),
     last_checkin_at: now.toISOString(),
     consecutive_misses: 0,
     checkin_status: "active" as const,
   };
-  return { commitment: await patchRow(id, patch), week };
+  return { commitment: await patchRow(id, patch), number };
 }
 
-export async function setNote(id: string, week: number, note: string | null) {
-  const { error } = await admin().from("checkins").update({ note }).eq("commitment_id", id).eq("week_number", week);
+export async function setNote(id: string, number: number, note: string | null) {
+  const { error } = await admin().from("checkins").update({ note }).eq("commitment_id", id).eq("week_number", number);
   if (error) throw error;
 }
 
@@ -272,9 +273,11 @@ export async function bury(id: string, deathDate: string, cause: string, now = n
   const row = await getRow(id);
   if (!row) throw new Error("Not found");
   if (row.status !== "alive") throw new Error("This card isn't alive any more");
-  const week = weekNumber(row.created_at, now);
-  const k: Checkin = { week_number: week, status: "dead", note: null, created_at: now.toISOString() };
-  // The death replaces any check-in for this week.
+  // It dies at the first check-in that hasn't been answered yet.
+  const answered = new Set((await listCheckins(id)).map((x) => x.week_number));
+  let number = Math.min(CHECKINS, Math.max(1, numberAt(row, now)));
+  while (number < CHECKINS && answered.has(number)) number++;
+  const k: Checkin = { week_number: number, status: "dead", note: null, created_at: now.toISOString() };
   const { error } = await admin()
     .from("checkins")
     .upsert({ commitment_id: id, user_id: row.user_id, ...k }, { onConflict: "commitment_id,week_number" });
@@ -311,18 +314,6 @@ export async function setCheckinEmails(userId: string, on: boolean) {
   if (error) throw error;
 }
 
-export async function lastEmailAt(userId: string, kind: string): Promise<Date | null> {
-  const { data } = await admin()
-    .from("email_log")
-    .select("sent_at")
-    .eq("user_id", userId)
-    .eq("kind", kind)
-    .order("sent_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  return data ? new Date(data.sent_at) : null;
-}
-
 export async function logEmail(userId: string, kind: string, slot: string | null, subject: string) {
   const entry = { user_id: userId, kind, slot, subject, sent_at: new Date().toISOString() };
   await admin().from("email_log").insert(entry);
@@ -333,7 +324,7 @@ export async function logEmail(userId: string, kind: string, slot: string | null
 async function allRows(filter: { status?: string }): Promise<Row[]> {
   const out: Row[] = [];
   for (let from = 0; ; from += 1000) {
-    let q = admin().from("commitments").select(`${PUBLIC_COLS},user_id`).range(from, from + 999);
+    let q = admin().from("commitments").select(`${PUBLIC_COLS},user_id,reminded_checkin`).range(from, from + 999);
     if (filter.status) q = q.eq("status", filter.status);
     const { data, error } = await q;
     if (error) throw error;
@@ -357,7 +348,7 @@ export async function runDaily(now = new Date()) {
       survivedRows.push({ ...c, user_id: r.user_id });
       continue;
     }
-    const misses = missedWeeks(r.created_at, r.last_checkin_at, now);
+    const misses = missedInARow(r, now);
     const state = statusForMisses(misses);
     if (misses !== r.consecutive_misses || state !== r.checkin_status) {
       await patchRow(r.id, { consecutive_misses: misses, checkin_status: state });
@@ -367,21 +358,22 @@ export async function runDaily(now = new Date()) {
   return { survived: survivedRows, missUpdates };
 }
 
-// Weekly: everyone with at least one alive card that still wants emails,
-// grouped by owner, for the given send slot.
-export async function weeklyBatches(slot: "sun" | "mon" | "all") {
-  const alive = (await allRows({ status: "alive" })).filter((r) => r.checkin_status !== "inactive");
-  const byUser = new Map<string, Row[]>();
-  for (const r of alive) {
-    if (r.user_id) byUser.set(r.user_id, [...(byUser.get(r.user_id) ?? []), r]);
+// Check-ins that have opened and that we haven't emailed about yet, by owner.
+export async function remindersDue(now = new Date()) {
+  const byUser = new Map<string, { card: Commitment; number: number }[]>();
+  for (const r of await allRows({ status: "alive" })) {
+    if (!r.user_id || r.checkin_status === "inactive" || r.moderation === "hidden") continue;
+    const next = nextCheckin(r, now);
+    if (next.kind !== "open" || (r.reminded_checkin ?? 0) >= next.n) continue;
+    byUser.set(r.user_id, [...(byUser.get(r.user_id) ?? []), { card: strip(r), number: next.n }]);
   }
   const people = await owners([...byUser.keys()]);
-  const batches: { owner: Owner; cards: Commitment[] }[] = [];
-  for (const [uid, rows] of byUser) {
-    const owner = people.get(uid);
-    if (!owner || !owner.checkin_emails) continue;
-    if (slot !== "all" && owner.email_slot !== slot) continue;
-    batches.push({ owner, cards: rows.map(strip) });
-  }
-  return batches;
+  return [...byUser].flatMap(([id, due]) => {
+    const owner = people.get(id);
+    return owner?.checkin_emails && owner.email ? [{ owner, due }] : [];
+  });
+}
+
+export async function markReminded(id: string, number: number) {
+  await patchRow(id, { reminded_checkin: number });
 }

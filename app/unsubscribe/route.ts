@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   const t = req.nextUrl.searchParams.get("t") ?? "";
   if (!verify(t, "unsub", u)) return page(`<p>This link has expired. Open a newer check-in email and try again.</p>`);
   const action = `/unsubscribe?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}`;
-  return page(`<h1 style="margin:0 0 10px;font-size:1.4rem">Stop the weekly check-ins?</h1>
+  return page(`<h1 style="margin:0 0 10px;font-size:1.4rem">Stop the check-in emails?</h1>
 <p>Your card stays on the wall. We just won't ask how it's going.</p>
 <form method="post" action="${action}"><button style="font:inherit;font-weight:700;padding:12px 18px;border:2px solid #23201c;border-radius:6px;background:#f4ad60;cursor:pointer">Stop checking in</button></form>
 <p style="margin-top:16px"><a href="/" style="color:#57504a">Keep them coming</a></p>`);

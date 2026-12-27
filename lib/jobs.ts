@@ -1,6 +1,6 @@
 import "server-only";
-import { lastEmailAt, logEmail, owners, runDaily, weeklyBatches } from "./data";
-import { sendEmail, survivedEmail, weeklyEmail } from "./email";
+import { logEmail, markReminded, owners, remindersDue, runDaily } from "./data";
+import { reminderEmail, sendEmail, survivedEmail } from "./email";
 
 export async function dailyJob(now = new Date()) {
   const { survived, missUpdates } = await runDaily(now);
@@ -18,30 +18,23 @@ export async function dailyJob(now = new Date()) {
       console.error("survived email failed", owner.id, e);
     }
   }
-  return { survived: survived.length, missUpdates, survivedEmails: sent };
+  return { survived: survived.length, missUpdates, survivedEmails: sent, reminders: await sendReminders(now) };
 }
 
-// One email per person per week, all their alive cards in it.
-export async function weeklyJob(slot: "sun" | "mon" | "all", now = new Date(), force = false) {
-  await runDaily(now); // make sure missed-check-in state is fresh first
-  const batches = await weeklyBatches(slot);
+// At most one email per person per day, with every goal whose check-in just
+// opened. A failed one isn't marked, so it's tried again tomorrow.
+async function sendReminders(now: Date) {
   let sent = 0;
-  let skipped = 0;
-  for (const { owner, cards } of batches) {
-    const last = await lastEmailAt(owner.id, "weekly");
-    if (!force && last && now.getTime() - last.getTime() < 6 * 86_400_000) {
-      skipped++;
-      continue;
-    }
-    if (!owner.email) continue;
-    const m = weeklyEmail(owner, cards, now);
+  for (const { owner, due } of await remindersDue(now)) {
+    const m = reminderEmail(owner, due.map((d) => d.card), now);
     try {
       await sendEmail(owner.email, m);
-      await logEmail(owner.id, "weekly", slot, m.subject);
+      for (const d of due) await markReminded(d.card.id, d.number);
+      await logEmail(owner.id, "reminder", null, m.subject);
       sent++;
     } catch (e) {
-      console.error("weekly email failed", owner.id, e);
+      console.error("reminder email failed", owner.id, e);
     }
   }
-  return { people: batches.length, sent, skipped };
+  return sent;
 }

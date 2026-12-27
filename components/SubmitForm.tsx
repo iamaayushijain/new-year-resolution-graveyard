@@ -9,7 +9,7 @@ function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
-// No account needed. Weekly reminders are offered once the goal is up.
+// No account needed. Reminders are offered once the goal is up.
 export function SubmitForm({
   signedIn,
   defaultName,
@@ -46,6 +46,7 @@ export function SubmitForm({
           <div className="field">
             <label htmlFor="deadline">Deadline</label>
             <input id="deadline" name="deadline" type="date" min={todayISO()} max="2028-12-31" defaultValue="2027-12-31" required />
+            <span className="hint">You&apos;ll get 7 check-ins, spread evenly between now and then.</span>
             {errors.deadline && <span className="field-error">{errors.deadline}</span>}
           </div>
           <div className="field">
@@ -70,7 +71,7 @@ export function SubmitForm({
           </button>
           <p className="hint" style={{ margin: 0 }}>
             You can&apos;t change it once it&apos;s up.
-            {!signedIn && " No account needed. You can sign up for weekly reminders after."}
+            {!signedIn && " No account needed. You can sign up for reminders after."}
           </p>
         </fieldset>
       </form>

@@ -38,7 +38,7 @@ export type Commitment = {
 };
 
 export type Checkin = {
-  week_number: number;
+  week_number: number; // which of the 7 check-ins
   status: "alive" | "dead";
   note: string | null;
   created_at: string;

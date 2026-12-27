@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Check in", robots: { index: false } 
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ action?: string; t?: string }> };
 
-// Landing page for the two buttons in the weekly email. Works from the email
+// Landing page for the two buttons in the check-in email. Works from the email
 // link without logging in (signed token), or when signed in as the owner.
 export default async function CheckinPage({ params, searchParams }: Props) {
   const { id } = await params;
