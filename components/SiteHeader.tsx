@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Account } from "./Account";
 
 export function SiteHeader() {
   const path = usePathname();
@@ -10,10 +11,11 @@ export function SiteHeader() {
       <Link href="/" className="wordmark hand">Resolution Graveyard</Link>
       <nav className="site-nav" aria-label="Main">
         <Link href="/wall" aria-current={cur("/wall")}>Board</Link>
-        <Link href="/friends" className="nav-wide" aria-current={cur("/friends")}>Friends</Link>
+        <Link href="/friends" aria-current={cur("/friends")}>Friends</Link>
         <Link href="/graveyard" aria-current={cur("/graveyard")}>Graveyard</Link>
-        <Link href="/me" className="nav-wide" aria-current={cur("/me")}>Your goals</Link>
+        <Link href="/me" aria-current={cur("/me")}>Your goals</Link>
       </nav>
+      <Account />
     </header>
   );
 }

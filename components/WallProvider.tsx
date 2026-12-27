@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { bookmarkAction, getMe, voteAction } from "@/app/actions";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { believePct, type Category, type Commitment, type GraveSort, type Me, type SortKey, type VoteType } from "@/lib/types";
+import { ACCOUNT_CHANGED } from "./Account";
 
 // Which cards this page is about:
 //  - public:  everyone's, and new ones appear live
@@ -142,12 +143,12 @@ export function WallProvider({
     if (askSignIn) sessionStorage.setItem(PENDING_SAVE, askSignIn);
   }, [askSignIn]);
 
-  useEffect(() => {
-    if (meRequest.current) return;
+  const loadMe = useCallback(() => {
     meRequest.current = getMe()
       .then(({ votes, ...m }) => {
         setMyVotes((v) => ({ ...votes, ...v }));
         setMe(m);
+        if (m.signedIn) setAskSignIn(null);
         // Finish the save they started before signing in.
         const id = sessionStorage.getItem(PENDING_SAVE);
         if (id && m.signedIn) {
@@ -158,6 +159,12 @@ export function WallProvider({
       })
       .catch(() => null);
   }, [save]);
+
+  useEffect(() => {
+    if (!meRequest.current) loadMe();
+    window.addEventListener(ACCOUNT_CHANGED, loadMe); // signed in or out in another tab
+    return () => window.removeEventListener(ACCOUNT_CHANGED, loadMe);
+  }, [loadMe]);
 
   const mineSet = useMemo(() => new Set(me?.mine), [me?.mine]);
   const savedSet = useMemo(() => new Set(me?.saved), [me?.saved]);

@@ -74,6 +74,17 @@ button { cursor: pointer; }
 }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); background: var(--wash); }
 
+.account {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-weight: 500; font-size: .95rem;
+}
+.account:hover { border-color: var(--ink-soft); }
+.account-dot {
+  display: grid; place-items: center; width: 24px; height: 24px; margin-left: -5px; border-radius: 50%;
+  background: var(--note-green); font-size: .82rem; font-weight: 700;
+}
+.account-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Buttons ----------------------------------------------------------------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -131,9 +142,9 @@ button { cursor: pointer; }
   background: rgba(35,32,28,.82); color: #fff; border-radius: var(--radius);
   padding: 6px 10px; font-size: .85rem;
 }
-.board-hint {
+.board-hint { /* the cork carries on behind the button, down to the bottom of the screen */
   height: 72px; padding: 0 20px; display: flex; align-items: center; justify-content: center;
-  border-bottom: 1px solid var(--line);
+  background: var(--cork);
 }
 .board-hint .btn { width: min(720px, 100%); }
 #vote { scroll-margin-top: var(--header-h); }
@@ -309,11 +320,16 @@ button { cursor: pointer; }
 /* Phone ----------------------------------------------------------------------- */
 @media (max-width: 720px) {
   body { font-size: 16px; }
-  .site-header { padding: 0 14px; gap: 10px; }
-  .wordmark { font-size: 1.1rem; }
-  .site-nav a { padding: 8px; }
-  .site-nav .nav-wide { display: none; }
-  .board { height: calc(100svh - var(--header-h) - 120px); min-height: 380px; }
+  :root { --header-h: 92px; }
+  /* Two rows, so every page fits in the menu. */
+  .site-header { padding: 6px 10px; gap: 0; flex-direction: column; align-items: stretch; justify-content: space-between; }
+  .wordmark { font-size: 1.2rem; margin: 0; padding: 0 8px; }
+  .site-nav { justify-content: space-between; }
+  .account { position: absolute; top: 7px; right: 12px; min-height: 34px; }
+  .account-name { max-width: 64px; }
+  .site-nav a { padding: 9px 8px; font-size: .95rem; white-space: nowrap; }
+  .board { min-height: 380px; }
+  .board-hint { padding: 0 10px; }
   .board-title { left: 10px; right: 64px; top: 10px; max-width: none; padding: 10px 12px; }
   .board-title h1 { font-size: 1.3rem; }
   .owner-strip { padding: 14px; }
@@ -464,3 +480,8 @@ button.grave:hover { background: #463d34; }
   border: 0; background: none; font-size: .88rem; text-decoration: underline; text-underline-offset: 3px;
 }
 .report:disabled { cursor: default; text-decoration: none; }
+@media (max-width: 379px) {
+  .wordmark { font-size: 1.05rem; }
+  .account-name { display: none; } /* the initial still shows */
+  .account-dot { margin: 0 -5px; }
+}

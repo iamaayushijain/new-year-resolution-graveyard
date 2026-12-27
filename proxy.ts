@@ -52,6 +52,13 @@ export async function proxy(req: NextRequest) {
     }
   }
 
+  // If the callback address isn't on Supabase's allow list, it sends people to the
+  // home page with their sign-in code instead. Finish signing them in.
+  const { pathname, searchParams, origin } = req.nextUrl;
+  if (pathname === "/" && searchParams.has("code")) {
+    return NextResponse.redirect(`${origin}/auth/callback?next=/&code=${encodeURIComponent(searchParams.get("code")!)}`);
+  }
+
   const res = await refreshSession(req);
   if (!req.cookies.get("vid")) {
     res.cookies.set("vid", crypto.randomUUID() + crypto.randomUUID().slice(0, 8), {
