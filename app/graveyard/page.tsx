@@ -6,7 +6,7 @@ import { listCommitments } from "@/lib/data";
 export const revalidate = 30;
 export const metadata: Metadata = {
   title: "The graveyard",
-  description: "Goals for 2027 that didn't make it, buried by the people who made them.",
+  description: "Goals for 2027 that didn't make it.",
 };
 
 export default async function GraveyardPage() {
@@ -17,7 +17,7 @@ export default async function GraveyardPage() {
         <section className="section" aria-labelledby="grave-h">
           <h1 id="grave-h" className="hand page-h1">The graveyard</h1>
           <p className="section-lede">
-            Goals from the wall that didn&apos;t make it. Only the person who made a goal can bury it.
+            Goals from the wall that didn&apos;t make it. Their owners buried them, or they missed more than 3 check-ins.
           </p>
           <Graves />
         </section>

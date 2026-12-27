@@ -10,6 +10,7 @@ import { CommitmentDetail } from "./CommitmentDetail";
 import { Dialog } from "./Dialog";
 import { Feed } from "./Feed";
 import { Filters } from "./Filters";
+import { HowItWorks } from "./HowItWorks";
 import { GoogleButton } from "./GoogleButton";
 import { useWall, WallProvider, type Scope } from "./WallProvider";
 
@@ -37,9 +38,9 @@ export function CardsProvider({
   );
 }
 
-function scrollToVote() {
+function scrollToSection(id: string) {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.getElementById("vote")?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  document.getElementById(id)?.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
 }
 
 // focusId: the card this page was shared for. It sits highlighted in the
@@ -59,15 +60,15 @@ export function Wall({
     <CardsProvider initial={initial} focusId={focusId}>
       <Board focusId={focusId} isNew={isNew} />
       <div className="board-hint">
-        <button type="button" className="btn btn-plain" onClick={scrollToVote}>
+        <button type="button" className="btn btn-plain" onClick={() => scrollToSection("how")}>
           <ArrowDown size={18} aria-hidden /> Click here to scroll down
         </button>
       </div>
+      <HowItWorks onContinue={() => scrollToSection("vote")} />
       <section className="section" id="vote" aria-labelledby="vote-h">
         <h2 id="vote-h" className="hand">Vote on any goal</h2>
         <p className="section-lede">
-          Believe they&apos;ll do it, or doubt it. Everyone gets 7 check-ins before their deadline, so you can see who&apos;s
-          still going. Sort or pick a category, and the board above rearranges to match.
+          Find a friend by name, or sort and pick a category. The board above rearranges to match.
         </p>
         <Filters />
         <Feed />

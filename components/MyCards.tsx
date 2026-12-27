@@ -30,7 +30,7 @@ export function MyCards() {
               <ShareButtons c={c} />
             </div>
           )}
-          {c.status === "dead" && <p className="grave-soft" style={{ margin: "10px 0 0" }}>Buried {c.death_date}</p>}
+          {c.status === "dead" && <p className="grave-soft" style={{ margin: "10px 0 0" }}>Died {c.death_date}</p>}
         </article>
       ))}
     </div>

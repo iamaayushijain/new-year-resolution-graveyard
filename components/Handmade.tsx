@@ -3,7 +3,7 @@ import path from "node:path";
 
 // The one hand-made thing (a drawing, a photo, a scan of handwriting).
 // Drop a single image into public/handmade/ and it shows up here.
-// Until then this stays a clearly marked empty spot. Nothing is generated.
+// Until then nothing shows. Nothing is generated.
 export function Handmade() {
   let file: string | undefined;
   try {
@@ -13,17 +13,11 @@ export function Handmade() {
   } catch {
     file = undefined;
   }
-  if (file) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img className="handmade-img" src={`/handmade/${file}`} alt="" />;
-  }
+  if (!file) return null;
   return (
-    <div className="handmade-slot" data-placeholder="handmade">
-      <div>
-        <strong>Empty spot for your hand-made thing</strong>
-        <br />
-        Put one image in <code>public/handmade/</code> and it will appear here.
-      </div>
-    </div>
+    <section className="section">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="handmade-img" src={`/handmade/${file}`} alt="" />
+    </section>
   );
 }

@@ -3,7 +3,7 @@ import { logEmail, markReminded, owners, remindersDue, runDaily } from "./data";
 import { reminderEmail, sendEmail, survivedEmail } from "./email";
 
 export async function dailyJob(now = new Date()) {
-  const { survived, missUpdates } = await runDaily(now);
+  const { survived, missUpdates, expired } = await runDaily(now);
   const people = await owners([...new Set(survived.flatMap((r) => r.user_id ?? []))]);
   let sent = 0;
   for (const r of survived) {
@@ -18,7 +18,7 @@ export async function dailyJob(now = new Date()) {
       console.error("survived email failed", owner.id, e);
     }
   }
-  return { survived: survived.length, missUpdates, survivedEmails: sent, reminders: await sendReminders(now) };
+  return { survived: survived.length, expired, missUpdates, survivedEmails: sent, reminders: await sendReminders(now) };
 }
 
 // At most one email per person per day, with every goal whose check-in just

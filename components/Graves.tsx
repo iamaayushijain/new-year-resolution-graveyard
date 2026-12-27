@@ -10,7 +10,7 @@ const SORTS: [GraveSort, string][] = [
   ["believed", "Most believed in"],
 ];
 
-// Cards whose owners buried them. Same cards as the wall, just dead.
+// Cards whose owners buried them, or that expired. Same cards as the wall, just dead.
 export function Graves({ limit }: { limit?: number }) {
   const { graves, setOpenId, graveSort, setGraveSort } = useWall();
   const list = limit ? graves.slice(0, limit) : graves;
@@ -25,7 +25,7 @@ export function Graves({ limit }: { limit?: number }) {
         ))}
       </div>
       {graves.length === 0 ? (
-        <p className="section-lede">Nothing has died yet. When someone breaks their goal, they bury it here themselves.</p>
+        <p className="section-lede">Nothing has died yet. When someone breaks their goal, they bury it here. Goals that miss too many check-ins end up here too.</p>
       ) : (
         <ul className="graves">
           {list.map((c) => {

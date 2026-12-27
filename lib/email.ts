@@ -4,7 +4,7 @@ import { SITE_URL } from "./env";
 import type { Owner } from "./data";
 import { sign } from "./tokens";
 import type { Commitment } from "./types";
-import { CHECKINS, nextCheckin, opensAt, timeUntil, weeksSurvived } from "./checkins";
+import { CHECKINS, missedInARow, nextCheckin, opensAt, timeUntil, weeksSurvived } from "./checkins";
 
 // Subject lines by check-in number. Missed check-ins override these.
 const SUBJECTS: Record<number, string> = {
@@ -30,7 +30,7 @@ export function reminderSubject(cards: Commitment[], now = new Date()) {
     const n = final.believe_count;
     return n === 1 ? "1 person believed in you." : `${n} people believed in you.`;
   }
-  if (cards.some((c) => c.checkin_status === "missed_1" || c.checkin_status === "missed_2")) {
+  if (cards.some((c) => missedInARow(c, now) > 0)) {
     return "You missed your last check-in. Still alive?";
   }
   return SUBJECTS[Math.max(...cards.map((c) => numberOf(c, now)))] ?? "Still alive?";
@@ -72,7 +72,7 @@ function cardBlock(c: Commitment, now: Date) {
     `<p style="margin:0 0 4px">${progress(c, now)}</p>`,
     `<p style="margin:0 0 14px"><strong>${people(c.believe_count)} believe in you. ${people(c.doubt_count)} doubt you.</strong></p>`,
     sharp
-      ? `<p style="margin:0 0 14px">Your commitment is still on the wall. People can see it. If it's dead, give it a proper funeral. If it's alive, tell us.</p>`
+      ? `<p style="margin:0 0 14px">You've missed 3 check-ins. Miss one more and your goal expires. If it's dead, give it a proper funeral. If it's alive, tell us.</p>`
       : `<p style="margin:0 0 14px">How's it going?</p>`,
     button(link(c, "alive", now), sharp ? "Still going" : "Still going strong", true),
     button(link(c, "dead", now), sharp ? "Send to graveyard" : "I broke it, send it to the graveyard", false),
@@ -87,7 +87,7 @@ function cardText(c: Commitment, now: Date) {
     progress(c, now),
     `${people(c.believe_count)} believe in you. ${people(c.doubt_count)} doubt you.`,
     c.checkin_status === "missed_3"
-      ? "Your commitment is still on the wall. People can see it. If it's dead, give it a proper funeral. If it's alive, tell us."
+      ? "You've missed 3 check-ins. Miss one more and your goal expires. If it's dead, give it a proper funeral. If it's alive, tell us."
       : "How's it going?",
     `Still going: ${link(c, "alive", now)}`,
     `Send to graveyard: ${link(c, "dead", now)}`,

@@ -147,7 +147,6 @@ button { cursor: pointer; }
   background: var(--cork);
 }
 .board-hint .btn { width: min(720px, 100%); }
-#vote { scroll-margin-top: var(--header-h); }
 
 /* Notes ------------------------------------------------------------------- */
 .note {
@@ -241,15 +240,18 @@ button { cursor: pointer; }
 }
 .empty h3 { margin: 0 0 12px; font-size: 1.5rem; font-weight: 600; }
 
-/* About + hand-made slot ------------------------------------------------------- */
-.about { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
-.about p { font-size: 1.15rem; max-width: 48ch; margin: 0 0 12px; }
-.handmade-slot {
-  aspect-ratio: 4 / 3; border: 2px dashed #c25b00; border-radius: 8px;
-  display: grid; place-items: center; text-align: center; padding: 20px;
-  color: #8a4100; background: #fff7ef; font-size: .92rem;
+/* How it works --------------------------------------------------------------- */
+.how-steps {
+  list-style: none; margin: 0 0 28px; padding: 0;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px;
 }
-.handmade-slot code { font-size: .85rem; }
+.how-steps li { padding: 16px; border-radius: 3px; }
+.how-steps h3 { margin: 0 0 6px; font-size: 1.2rem; font-weight: 600; line-height: 1.2; }
+.how-steps p { margin: 0; font-size: .95rem; line-height: 1.4; }
+#how, #vote { scroll-margin-top: var(--header-h); }
+@media (max-width: 1040px) { .how-steps { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } }
+
+/* Hand-made image -------------------------------------------------------------- */
 .handmade-img { width: 100%; height: auto; border-radius: 8px; display: block; }
 
 /* Graveyard ------------------------------------------------------------------ */
@@ -340,7 +342,9 @@ button { cursor: pointer; }
   .section { padding: 40px 16px; }
   .section h2 { font-size: 1.6rem; }
   .feed { columns: 1; }
-  .about { grid-template-columns: 1fr; }
+  .how-steps { gap: 10px; }
+  .how-steps li { padding: 14px 16px; }
+  .how .btn { width: 100%; }
   .graves { grid-template-columns: 1fr 1fr; gap: 14px 10px; }
   .grave { min-height: 180px; padding: 28px 12px 14px; }
   .grave-title { font-size: 1.05rem; }
@@ -355,7 +359,6 @@ button { cursor: pointer; }
   display: inline-block; font-size: .74rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; line-height: 1.4;
 }
 .badge-warn { background: var(--ink); color: #fff; }
-.badge-inactive { background: transparent; border: 1.5px dashed var(--ink); color: var(--ink); }
 .badge-survived { background: var(--believe); color: #fff; }
 
 .timeline-wrap { margin-top: 10px; }

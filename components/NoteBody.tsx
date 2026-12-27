@@ -4,7 +4,7 @@ import { CalendarClock, Flame } from "lucide-react";
 import { dueParts } from "@/lib/format";
 import type { Commitment, VoteType } from "@/lib/types";
 import { useWall } from "./WallProvider";
-import { lastSeenBadge, streakLine } from "@/lib/checkins";
+import { missBadge, streakLine } from "@/lib/checkins";
 import { SaveIcon } from "./SaveButton";
 import { Score, VoteBar, VoteButtons } from "./Vote";
 
@@ -22,7 +22,7 @@ export function NoteBody({
   compact?: boolean;
 }) {
   const due = dueParts(c.deadline);
-  const badge = lastSeenBadge(c);
+  const badge = missBadge(c);
   const { isMine } = useWall();
   return (
     <>
@@ -33,7 +33,7 @@ export function NoteBody({
           </span>
           {isMine(c.id) && <span className="badge badge-mine">Yours</span>}
           {c.moderation === "hidden" && <span className="badge badge-warn">Hidden while it&apos;s reviewed</span>}
-          {badge && <span className={`badge ${c.checkin_status === "inactive" ? "badge-inactive" : "badge-warn"}`}>{badge}</span>}
+          {badge && <span className="badge badge-warn">{badge}</span>}
           {c.status === "survived" && <span className="badge badge-survived">Survived</span>}
           {c.status === "dead" && <span className="badge badge-dead">In the graveyard</span>}
         </div>

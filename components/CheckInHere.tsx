@@ -5,7 +5,7 @@ import { CalendarClock, Check } from "lucide-react";
 import { format } from "date-fns";
 import { useEffect, useState } from "react";
 import { checkInAlive, saveNote } from "@/app/actions";
-import { CHECKINS, nextCheckin, timeUntil } from "@/lib/checkins";
+import { CHECKINS, MAX_MISSES, missedCheckins, nextCheckin, timeUntil } from "@/lib/checkins";
 import type { Commitment } from "@/lib/types";
 import { useWall } from "./WallProvider";
 
@@ -76,8 +76,9 @@ export function CheckInHere({ c }: { c: Commitment }) {
         <p className="check-in-line" suppressHydrationWarning>
           <CalendarClock size={18} aria-hidden />
           <span suppressHydrationWarning>
-            {next.kind === "open" && `Check-in ${next.n} of ${CHECKINS} is open. ${timeUntil(next.until, now)} left.`}
+            {next.kind === "open" && `Check-in ${next.n} of ${CHECKINS} is open. ${timeUntil(next.until, now)} left.${missedCheckins(c, now) === MAX_MISSES ? " Miss it and your goal expires." : ""}`}
             {next.kind === "waiting" && `Next check-in in ${timeUntil(next.opens, now)} (${format(next.opens, "d MMM yyyy")})`}
+            {next.kind === "expired" && `This goal has expired: more than ${MAX_MISSES} check-ins were missed.`}
             {next.kind === "finished" && "All check-ins finished. Now it's down to the deadline."}
           </span>
         </p>

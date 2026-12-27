@@ -3,7 +3,8 @@ import { unstable_cache } from "next/cache";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./env";
 import type { Category, Checkin, Commitment, Me, User, VoteType } from "./types";
-import { CHECKINS, missedInARow, nextCheckin, numberAt, statusForMisses, streakFrom } from "./checkins";
+import { format } from "date-fns";
+import { CHECKINS, MAX_MISSES, missedCheckins, nextCheckin, numberAt, statusForMisses, streakFrom } from "./checkins";
 
 // ---------------------------------------------------------------------------
 // Everything shown in the app comes from Supabase. There is no other source.
@@ -243,7 +244,7 @@ export async function recordAlive(id: string, now = new Date()): Promise<{ commi
   const existing = await listCheckins(id);
   const done = new Set(existing.filter((k) => k.status === "alive").map((k) => k.week_number));
   const number = numberAt(row, now);
-  if (number < 1 || number > CHECKINS) return "not open";
+  if (number < 1 || number > CHECKINS || missedCheckins(row, now) > MAX_MISSES) return "not open";
 
   if (!done.has(number)) {
     const k: Checkin = { week_number: number, status: "alive", note: null, created_at: now.toISOString() };
@@ -258,10 +259,10 @@ export async function recordAlive(id: string, now = new Date()): Promise<{ commi
     total_checkins: done.size,
     current_streak: streakFrom(done, number),
     last_checkin_at: now.toISOString(),
-    consecutive_misses: 0,
-    checkin_status: "active" as const,
   };
-  return { commitment: await patchRow(id, patch), number };
+  const missed = missedCheckins({ ...row, ...patch }, now);
+  const commitment = await patchRow(id, { ...patch, consecutive_misses: missed, checkin_status: statusForMisses(missed) });
+  return { commitment, number };
 }
 
 export async function setNote(id: string, number: number, note: string | null) {
@@ -334,28 +335,35 @@ async function allRows(filter: { status?: string }): Promise<Row[]> {
   return out;
 }
 
-// Daily: update missed-check-in state, and mark cards whose deadline has passed
-// as survived. Idempotent: misses are computed from dates, not incremented.
+// Daily: count missed check-ins, expire cards that missed too many, and mark the
+// rest as survived once their deadline has passed. (consecutive_misses holds all
+// the misses so far, in a row or not.) Idempotent: misses are computed from dates, not incremented.
 export async function runDaily(now = new Date()) {
   const today = now.toISOString().slice(0, 10);
   const alive = await allRows({ status: "alive" });
   const survivedRows: Row[] = [];
   let missUpdates = 0;
+  let expired = 0;
 
   for (const r of alive) {
+    const misses = missedCheckins(r, now);
+    if (misses > MAX_MISSES) {
+      await bury(r.id, format(now, "MMMM do, yyyy"), `Expired after ${misses} missed check-ins`, now);
+      expired++;
+      continue;
+    }
     if (r.deadline < today) {
       const c = await patchRow(r.id, { status: "survived", survived_at: now.toISOString(), consecutive_misses: 0, checkin_status: "active" });
       survivedRows.push({ ...c, user_id: r.user_id });
       continue;
     }
-    const misses = missedInARow(r, now);
     const state = statusForMisses(misses);
     if (misses !== r.consecutive_misses || state !== r.checkin_status) {
       await patchRow(r.id, { consecutive_misses: misses, checkin_status: state });
       missUpdates++;
     }
   }
-  return { survived: survivedRows, missUpdates };
+  return { survived: survivedRows, missUpdates, expired };
 }
 
 // Check-ins that have opened and that we haven't emailed about yet, by owner.

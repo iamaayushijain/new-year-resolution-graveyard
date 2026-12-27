@@ -40,7 +40,7 @@ function StillGoing({ c, token }: { c: Commitment; token: string | null }) {
     return (
       <div className="bridge">
         <h1 className="hand page-h1" style={{ fontSize: "1.6rem" }}>Nothing to check in on yet</h1>
-        <p>{next.kind === "waiting" ? `Your next check-in opens in ${timeUntil(next.opens)}.` : "All your check-ins are finished."}</p>
+        <p>{next.kind === "waiting" ? `Your next check-in opens in ${timeUntil(next.opens)}.` : next.kind === "expired" ? "This goal has expired because too many check-ins were missed." : "All your check-ins are finished."}</p>
         <Link href="/me" className="btn btn-small">Your goals</Link>
       </div>
     );

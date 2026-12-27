@@ -7,6 +7,9 @@ import type { CheckinStatus, Checkin, Commitment } from "./types";
 // In the database the check-in's number (1 to 7) is in checkins.week_number.
 export const CHECKINS = 7;
 
+// Miss more than this many and the goal expires: the daily job moves it to the graveyard.
+export const MAX_MISSES = 3;
+
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 const WEEK = 7 * DAY;
@@ -40,11 +43,13 @@ function lastDone(c: Commitment) {
 export type NextCheckin =
   | { kind: "open"; n: number; until: Date }
   | { kind: "waiting"; n: number; opens: Date }
+  | { kind: "expired" }
   | { kind: "finished" };
 
 export function nextCheckin(c: Commitment, now = new Date()): NextCheckin {
   const current = numberAt(c, now);
   const last = lastDone(c);
+  if (missedCheckins(c, now) > MAX_MISSES) return { kind: "expired" };
   if (current > CHECKINS) return { kind: "finished" };
   if (current >= 1 && last < current) return { kind: "open", n: current, until: opensAt(c, current + 1) };
   const n = Math.max(current, last) + 1;
@@ -72,6 +77,12 @@ export function missedInARow(c: Commitment, now = new Date()) {
   return Math.max(0, numberAt(c, now) - 1 - lastDone(c));
 }
 
+// All the check-ins missed so far, in a row or not.
+export function missedCheckins(c: Commitment, now = new Date()) {
+  const closed = Math.max(0, numberAt(c, c.died_at ?? c.survived_at ?? now) - 1);
+  return Math.max(closed, lastDone(c)) - c.total_checkins;
+}
+
 export function statusForMisses(m: number): CheckinStatus {
   if (m <= 0) return "active";
   if (m === 1) return "missed_1";
@@ -82,17 +93,14 @@ export function statusForMisses(m: number): CheckinStatus {
 
 // "3/7 check-ins" or "3/7 check-ins (missed 1)".
 export function streakLine(c: Commitment, now = new Date()) {
-  const closed = Math.max(0, numberAt(c, c.died_at ?? c.survived_at ?? now) - 1);
-  const missed = Math.max(closed, lastDone(c)) - c.total_checkins;
+  const missed = missedCheckins(c, now);
   return `${c.total_checkins}/${CHECKINS} check-ins${missed > 0 ? ` (missed ${missed})` : ""}`;
 }
 
-export function lastSeenBadge(c: Commitment) {
+export function missBadge(c: Commitment) {
   if (c.status !== "alive") return null;
-  if (c.checkin_status === "inactive") return "Inactive";
-  if (c.checkin_status === "missed_2" || c.checkin_status === "missed_3") {
-    return `Missed the last ${c.consecutive_misses}`;
-  }
+  if (c.checkin_status === "missed_2") return "Missed 2 check-ins";
+  if (c.checkin_status === "missed_3") return "One more miss and it expires";
   return null;
 }
 
