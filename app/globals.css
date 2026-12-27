@@ -99,7 +99,7 @@ button { cursor: pointer; }
 /* Board ------------------------------------------------------------------- */
 .board {
   position: relative;
-  height: calc(100svh - var(--header-h) - 56px);
+  height: calc(100svh - var(--header-h) - 72px);
   min-height: 460px;
   background: var(--cork);
   overflow: hidden;
@@ -132,9 +132,11 @@ button { cursor: pointer; }
   padding: 6px 10px; font-size: .85rem;
 }
 .board-hint {
-  height: 56px; display: flex; align-items: center; justify-content: center; gap: 8px;
-  color: var(--ink-soft); font-size: .95rem; border-bottom: 1px solid var(--line);
+  height: 72px; padding: 0 20px; display: flex; align-items: center; justify-content: center;
+  border-bottom: 1px solid var(--line);
 }
+.board-hint .btn { width: min(720px, 100%); }
+#vote { scroll-margin-top: var(--header-h); }
 
 /* Notes ------------------------------------------------------------------- */
 .note {
